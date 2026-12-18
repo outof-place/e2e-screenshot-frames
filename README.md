@@ -24,3 +24,13 @@ CHROMIUM=/path/to/chrome-headless-shell npx e2e run --retries 0
    ```
    POLICY_DENIED: a document on the page could not be read to check what its masks cover, so the screenshot is withheld
    ```
+
+3. `a page whose main thread is busy for 2500 ms`: the page itself runs a long task right before the screenshot. The
+   main document's masks are placed by a script in that document, which waits for the task, and the engine gives it the
+   same 2 s as a frame; past them the whole screenshot is refused, though the call itself still has its timeout left.
+   With 1500 ms the same screenshot passes.
+
+   ```
+   POLICY_DENIED: the main document could not be masked, so the screenshot is withheld
+   ```
+

@@ -18,4 +18,20 @@ describe("screenshots of pages with cross-site frames", () => {
     await expect(screen.getByRole("heading", "Next")).toBeVisible();
     await screen.screenshot("next");
   });
+
+  // A long task on the page's own main thread right before the screenshot, as a busy app or a loaded CPU makes one.
+  for (const busyMs of [1500, 2500]) {
+    test(`a page whose main thread is busy for ${busyMs} ms`, async ({ screen }) => {
+      await screen.navigate("/next", { waitUntil: "load" });
+      await expect(screen.getByRole("heading", "Next")).toBeVisible();
+      await screen.evaluate((ms) => {
+        setTimeout(() => {
+          const end = Date.now() + ms;
+          while (Date.now() < end) {}
+        }, 0);
+        return true;
+      }, busyMs);
+      await screen.screenshot(`busy-page-${busyMs}`);
+    });
+  }
 });
